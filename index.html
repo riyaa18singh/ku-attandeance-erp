@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karnavati University | Smart Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --ku-red: #b22222; --dark: #0f172a; --success-green: #22c55e; --glass: rgba(255, 255, 255, 0.95); }
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body { margin: 0; font-family: 'Open Sans', sans-serif; background: #f1f5f9; color: #334155; }
+
+        header {
+            background: white; padding: 15px 8%; display: flex; 
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 4px solid var(--ku-red);
+        }
+        .logo-box { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .logo-img { height: 60px; }
+        .logo-text { font-family: 'Montserrat', sans-serif; color: var(--dark); font-size: 1.1rem; line-height: 1; }
+
+        nav button { background: none; border: none; font-weight: 700; color: #64748b; cursor: pointer; padding: 10px; text-transform: uppercase; }
+        nav button.active { color: var(--ku-red); border-bottom: 3px solid var(--ku-red); }
+
+        .hero {
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), url('campus.jpg');
+            background-size: cover; background-position: center; height: 400px; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            color: white; text-align: center; border-radius: 0 0 50px 50px;
+        }
+
+        .container { max-width: 1000px; margin: -60px auto 50px; padding: 0 20px; position: relative; z-index: 10; }
+        .section-content { display: none; animation: slideUp 0.4s ease; }
+        .active-section { display: block !important; }
+
+        .card { background: var(--glass); padding: 35px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); margin-bottom: 30px; backdrop-filter: blur(10px); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 8px; color: #64748b; }
+        input { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; }
+        
+        .btn { width: 100%; background: var(--ku-red); color: white; padding: 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        #successPopup {
+            display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: white; padding: 25px; border-radius: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            z-index: 9999; flex-direction: column; align-items: center; border-top: 5px solid var(--success-green);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; padding: 12px; background: #f8fafc; color: #64748b; }
+        td { padding: 12px; border-bottom: 1px solid #eee; background: white; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="successPopup">
+    <div style="color: var(--success-green); font-weight: bold; margin-bottom: 15px; font-size: 1.2rem;">
+        <i class="fas fa-check-circle"></i> SUBMISSION COMPLETED!
+    </div>
+    <button id="downloadBtn" class="btn" style="background: var(--success-green); width: auto; padding: 10px 20px;">
+        <i class="fas fa-file-pdf"></i> DOWNLOAD ATTENDANCE SLIP
+    </button>
+</div>
+
+<header>
+    <div class="logo-box" onclick="showSection('attendance')">
+        <img src="ku logo.png" class="logo-img" alt="KU Logo">
+        <div class="logo-text">KARNAVATI<br>UNIVERSITY</div>
+    </div>
+    <nav>
+        <button id="nav-attendance" class="active" onclick="showSection('attendance')">Attendance</button>
+        <button id="nav-admissions" onclick="showSection('admissions')">Admissions</button>
+        <button id="nav-research" onclick="showSection('research')">Research</button>
+    </nav>
+</header>
+
+<div class="hero">
+    <h1>KU Smart Portal</h1>
+    <p>Live Cloud Attendance & Student Records</p>
+</div>
+
+<div class="container">
+    <div id="attendance" class="section-content active-section">
+        <div class="card">
+            <h2 style="margin-top:0; border-left: 5px solid var(--ku-red); padding-left:15px;">Digital Entry</h2>
+            <div class="form-group">
+                <label>FULL NAME</label>
+                <input type="text" id="name" placeholder="Enter Student Name">
+            </div>
+            <div class="form-group">
+                <label>ENROLLMENT NO.</label>
+                <input type="text" id="sid" placeholder="KU/2026/XXXX">
+            </div>
+            <button class="btn" onclick="saveData()">SUBMIT TO CLOUD</button>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-satellite-dish"></i> Live Cloud Records</h3>
+            <table>
+                <thead>
+                    <tr><th>Student Name</th><th>Enrollment</th><th>Verification</th></tr>
+                </thead>
+                <tbody id="dbBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="admissions" class="section-content">
+        <div class="card"><h2>University Admissions</h2><p>Portal Open for 2026-27 Sessions.</p></div>
+    </div>
+
+    <div id="research" class="section-content">
+        <div class="card"><h2>Innovation Hub</h2><p>Lead Researcher: Riya Singh</p></div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    const API_URL = 'http://localhost:3000/api/attendance';
+
+    function showSection(id) {
+        document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active-section'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active-section');
+        document.getElementById('nav-' + id).classList.add('active');
+    }
+
+    async function saveData() {
+        const nameVal = document.getElementById('name').value.trim();
+        const sidVal = document.getElementById('sid').value.trim();
+
+        if (!nameVal || !sidVal) { alert("Please fill details"); return; }
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: nameVal, sid: sidVal })
+            });
+
+            if (res.ok) {
+                // Show Popup
+                document.getElementById('successPopup').style.display = 'flex';
+                document.getElementById('downloadBtn').onclick = () => generatePDF(nameVal, sidVal);
+                
+                // Clear and Refresh
+                document.getElementById('name').value = '';
+                document.getElementById('sid').value = '';
+                fetchData();
+
+                setTimeout(() => { document.getElementById('successPopup').style.display = 'none'; }, 5000);
+            }
+        } catch (e) {
+            alert("Connection Failed! Ensure 'node server.js' is running in terminal.");
+        }
+    }
+
+    async function fetchData() {
+        try {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            const tbody = document.getElementById('dbBody');
+            tbody.innerHTML = data.reverse().map(row => `
+                <tr>
+                    <td>${row.name}</td>
+                    <td>${row.sid}</td>
+                    <td><span style="color:#22c55e; font-weight:700;"><i class="fas fa-check-double"></i> VERIFIED</span></td>
+                </tr>
+            `).join('');
+        } catch (e) { console.log("Connecting to Cloud..."); }
+    }
+
+    function generatePDF(name, sid) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("KARNAVATI UNIVERSITY", 105, 20, { align: "center" });
+        doc.text("ATTENDANCE ACKNOWLEDGEMENT", 105, 30, { align: "center" });
+        doc.text(`Student: ${name}`, 20, 50);
+        doc.text(`Enrollment: ${sid}`, 20, 60);
+        doc.text(`Status: Verified`, 20, 70);
+        doc.save(`KU_Slip_${sid}.pdf`);
+    }
+
+    window.onload = fetchData;
+</script>
+</body>
+</html>
